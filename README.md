@@ -30,6 +30,8 @@ Create local settings from the templates only if the files do not already exist:
 
 Enter your own ChatId and scan settings in `config.ini`, and the exact recipient name in `Input/name_of_channel.txt`. Never replace existing local settings with another computer's files. The templates contain no personal values.
 
+Set `MaxIndicesPerRun=0` to scan without a per-run index limit; the scanner continues until it reaches the end of the source or you press `Esc`. A positive value can be used when an intentionally limited run is desired.
+
 When you choose to run the application, double-click `Run_Helper.ahk`. It may open AyuGram and resumes from local state in `Data/scan_state.json`. Results and logs are stored locally under `Output`, `Data`, and `Logs`.
 
 ## Portability and data

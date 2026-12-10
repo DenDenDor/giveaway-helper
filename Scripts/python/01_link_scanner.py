@@ -857,6 +857,11 @@ def load_config() -> dict[str, Any]:
         else None
     )
 
+    max_indices = integer(
+        "MaxIndicesPerRun",
+        0,
+    )
+
     return {
         "chat_id": scan.get(
             "ChatId",
@@ -874,13 +879,7 @@ def load_config() -> dict[str, Any]:
                 4,
             ),
         ),
-        "max_indices": max(
-            1,
-            integer(
-                "MaxIndicesPerRun",
-                500,
-            ),
-        ),
+        "max_indices": max_indices if max_indices > 0 else None,
         "open_in_edge": scan.getboolean(
             "OpenInEdge",
             fallback=True,
@@ -13643,8 +13642,8 @@ def main() -> int:
     v63_deferred_this_run = 0
 
     while (
-        checked
-        < settings["max_indices"]
+        settings["max_indices"] is None
+        or checked < settings["max_indices"]
     ):
         # A previous run may have committed the queue row then crashed before
         # updating scan_state.json. Skip that pending row without replaying UI.
@@ -14108,25 +14107,27 @@ def main() -> int:
         settings["messages_csv"]
     )
 
-    log(
-        "MAX limit reached; resume_index="
-        + str(
-            state[
-                "resume_index"
-            ]
+    if settings["max_indices"] is None:
+        log(
+            "SCAN LOOP ENDED; resume_index="
+            + str(state["resume_index"])
         )
-    )
+    else:
+        log(
+            "MAX limit reached; resume_index="
+            + str(state["resume_index"])
+        )
 
-    if full_pipeline_mode:
-        _write_full_pipeline_scope(
-            full_pipeline_scope_path,
-            target_count=full_pipeline_target,
-            created_at_msk=full_pipeline_scope_created_at,
-            records=full_pipeline_records,
-            stop_reason="max_indices_reached",
-            scan_complete=False,
-            resume_index=int(state["resume_index"]),
-        )
+        if full_pipeline_mode:
+            _write_full_pipeline_scope(
+                full_pipeline_scope_path,
+                target_count=full_pipeline_target,
+                created_at_msk=full_pipeline_scope_created_at,
+                records=full_pipeline_records,
+                stop_reason="max_indices_reached",
+                scan_complete=False,
+                resume_index=int(state["resume_index"]),
+            )
 
     log(f'V63 SUMMARY deferred_this_run={v63_deferred_this_run} queue={DEFERRED_DB_V63}')
     return 0
