@@ -1,4 +1,4 @@
-﻿#!/bin/sh
+#!/bin/sh
 # Push only commits made in this exact Giveaway_Helper repository.
 # This hook is local-configured via core.hooksPath; never install globally.
 set -u
