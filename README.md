@@ -1,29 +1,52 @@
 # Giveaway Helper v1.5 (Windows)
 
-Portable standalone copy of the proven Giveaway_0_2 Scanner, with one additional Forward step. **No code is imported from Giveaway_0_2**.
+Giveaway_Helper is a portable Windows project based on the Giveaway_0_2 Scanner, with an additional forwarding step. This repository contains the project source; it does not contain personal settings or runtime data.
 
-## Setup
+## Public repository
 
-1. Install AutoHotkey **v2**, Python 3 (with the Windows `py -3` launcher), AyuGram, and the Python packages:
-   `py -3 -m pip install -r requirements.txt` and `py -3 -m pip install -r Scripts/python/requirements_ocr.txt`.
-   Tesseract OCR executable and English/Russian language data may also be needed for Scanner OCR fallbacks.
-2. Open `Input/name_of_channel.txt` and replace the placeholder with **exactly one** intended recipient chat/channel name. Do not include extra lines.
-3. In `config.ini`, check `[Scan] ChatId`, `StartIndex`, `MaxIndicesPerRun`; `AyuGramPath` may be left blank for auto-discovery. `OpenInEdge=no` uses direct Telegram deep links without browser dependency.
-4. On Windows, double-click `Run_Helper.ahk`. It opens/activates AyuGram and resumes from `Data/scan_state.json` if present.
-5. Results: `Output/messages.csv` (existing seven columns), `Data/scan.db` (`forward_status` nullable field), and logs under `Logs/`.
+Anyone can download the public repository over HTTPS without a GitHub account:
 
-## Forward
+```powershell
+git clone --branch main --single-branch https://github.com/DenDenDor/giveaway-helper.git Giveaway_Helper
+```
 
-Only newly scanned, unique source posts are forwarded. The same verified source-post click point is reused. Context menu `Forward` → `Search` → exact recipient → Enter → Enter. A confirmed pre-send failure may retry up to **3** times. Once Send might have happened, outcome is recorded `unknown` rather than risking a second send. Scanner moves to the next index. Duplicate source posts are not forwarded again.
+Use a new, empty destination folder. For Codex instructions for a second PC, see [install](docs/CODEX_INSTALL_SECOND_PC.md) and [update](docs/CODEX_UPDATE_SECOND_PC.md).
 
-If source scanning itself encounters the existing recoverable/system errors, its original retry/skip/resume policy is preserved. `Esc` cancels as in the original scanner.
+## Requirements and setup
 
-## Portability / scope
+Install Windows, Git, Python 3 with the `py -3` launcher, AutoHotkey v2, and AyuGram. Install the Python packages from the project folder:
 
-The project root is derived from the location of `01_link_scanner.py` / AHK launcher, **not** from `C:\Users\junos`, OneDrive or Giveaway_0_2. The new project can be relocated on a Windows machine, provided its dependencies and a logged-in AyuGram are installed. GUI UIA/OCR recognition still depends on the app version, language and DPI. No GUI/runtime tests were performed in building this archive.
+```powershell
+py -3 -m pip install -r requirements.txt
+py -3 -m pip install -r Scripts/python/requirements_ocr.txt
+```
 
-AyuGram/Telegram may restrict forwarding in some channels or posts; such failures are logged and skipped.
+Tesseract OCR and English/Russian language data may be needed for OCR fallbacks.
 
-## Private GitHub workflow
+Create local settings from the templates only if the files do not already exist:
 
-See docs/GITHUB_WORKFLOW.md for branch and sync rules. The ready-to-copy Codex prompts for a clean second-PC install and safe updates are in docs/CODEX_INSTALL_SECOND_PC.md and docs/CODEX_UPDATE_SECOND_PC.md. Personal config, recipient and runtime data stay local and are ignored by Git.
+- Copy `config.example.ini` to `config.ini`.
+- Copy `Input/name_of_channel.example.txt` to `Input/name_of_channel.txt`.
+
+Enter your own ChatId and scan settings in `config.ini`, and the exact recipient name in `Input/name_of_channel.txt`. Never replace existing local settings with another computer's files. The templates contain no personal values.
+
+When you choose to run the application, double-click `Run_Helper.ahk`. It may open AyuGram and resumes from local state in `Data/scan_state.json`. Results and logs are stored locally under `Output`, `Data`, and `Logs`.
+
+## Portability and data
+
+The project uses paths relative to its folder and can be placed in any suitable Windows directory. It does not depend on a particular user profile or OneDrive location. Personal configuration, recipient name, databases, exports, logs, backups, and messaging-app profiles are excluded from Git.
+
+The scanner can forward newly scanned unique source posts. Telegram restrictions may prevent forwarding in some channels or posts. GUI and OCR recognition can depend on application version, language, and display scaling.
+
+## Forwarding
+
+Only newly scanned, unique source posts are forwarded. The same verified source-post click point is reused. The context menu flow is `Forward` -> `Search` -> exact recipient -> Enter -> Enter. A confirmed pre-send failure may retry up to 3 times. Once sending might have happened, the outcome is recorded as `unknown` rather than risking a duplicate send. The scanner then moves to the next index. Duplicate source posts are not forwarded again.
+
+If source scanning encounters the existing recoverable or system errors, its retry, skip, and resume policy is preserved. `Esc` cancels as in the original scanner.
+
+## Branches and synchronization
+
+- `main` is the stable download branch.
+- `dev` is for development.
+
+Reading and cloning either branch is public and does not require GitHub sign-in. Pushing commits still requires an authorized GitHub account and write access. The automatic push hook is configured locally on the development computer; it is not enabled by a normal public clone. See [the Git workflow](docs/GITHUB_WORKFLOW.md).

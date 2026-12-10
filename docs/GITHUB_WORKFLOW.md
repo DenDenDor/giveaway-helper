@@ -1,11 +1,15 @@
-﻿# Giveaway_Helper GitHub workflow
+# Giveaway_Helper GitHub workflow
 
-The private giveaway-helper repository has two branches:
+The existing repository is public at https://github.com/DenDenDor/giveaway-helper. Anyone can clone and fetch over HTTPS without a GitHub account.
 
-- main: approved, stable version for downloading on another PC.
-- dev: active development and experiments; this workstation stays on dev.
+The repository has two branches:
 
-Every actual commit in this repository triggers the local .githooks/post-commit hook. It attempts an ordinary push of the current branch and confirms the remote SHA. If network, authentication, or a non-fast-forward issue prevents delivery, the commit remains local and .git/push-status.log records PUSH_PENDING. Retry safely with:
+- main: stable version for downloading on another PC.
+- dev: active development; this workstation stays on dev.
+
+Reading does not grant write access. Pushing commits requires a signed-in GitHub account that has repository write permission.
+
+Every actual commit in this repository triggers the local .githooks/post-commit hook when it is configured. It attempts an ordinary push of the current branch and confirms the remote SHA. If network, authentication, or a non-fast-forward issue prevents delivery, the commit remains local and .git/push-status.log records PUSH_PENDING. Retry safely with:
 
     .\Scripts\Sync-GitHub.ps1 -PushPending
 
@@ -15,4 +19,4 @@ Before work, inspect git status and fetch. Stage only reviewed files. Do not tra
 
 Do not commit to main until the user approves the working version. After approval, a commit on main auto-pushes. A fast-forward promotion from dev creates no commit; explicitly run and verify git push origin main.
 
-For a new developer clone, hooks are not enabled automatically. Verify the private origin, then run git config --local core.hooksPath .githooks.
+For a new developer clone, hooks are not enabled automatically. Verify the public origin, then run git config --local core.hooksPath .githooks only when development pushes are intended. This clone still needs an authorized account with write access to push. A normal second-PC installation on main needs no GitHub account and no hook setup.
