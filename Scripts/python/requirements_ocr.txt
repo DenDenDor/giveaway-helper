@@ -1,0 +1,7 @@
+# Phase AC OCR runtime Python packages
+pytesseract
+mss
+opencv-python
+numpy
+Pillow
+pyautogui

@@ -1,0 +1,59 @@
+# Local user settings and runtime state
+/config.ini
+!/config.example.ini
+/Input/*
+!/Input/name_of_channel.example.txt
+/Data/
+/Output/
+/Logs/
+/_backups/
+/_patch/
+/Diagnostics/
+/Runtime/
+
+# Credentials, account sessions and secrets
+.env
+.env.*
+!.env.example
+*.session
+*.session-journal
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*
+*secrets*
+
+# Databases, exports and logs
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.csv
+*.log
+
+# Python/build/cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local application installs and profile data
+/AyuGram/
+/Telegram/
+/Telegram Desktop/
+**/tdata/
+
+# Windows binaries and transient files
+*.exe
+*.dll
+*.tmp
+*.bak
+Thumbs.db
+Desktop.ini

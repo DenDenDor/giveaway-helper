@@ -1,0 +1,6 @@
+pywinauto>=0.6.9,<1
+pyperclip>=1.9,<2
+psutil>=6,<8
+Pillow>=10,<12
+opencv-python-headless>=4.10,<5
+numpy>=1.26,<3

@@ -1,0 +1,54 @@
+﻿#!/bin/sh
+# Push only commits made in this exact Giveaway_Helper repository.
+# This hook is local-configured via core.hooksPath; never install globally.
+set -u
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+git_dir=$(git rev-parse --absolute-git-dir 2>/dev/null) || exit 0
+branch=$(git -C "$repo_root" symbolic-ref --quiet --short HEAD 2>/dev/null) || {
+    printf '%s branch=DETACHED status=PUSH_PENDING reason=detached_HEAD\n' "$(date -Iseconds)" >> "$git_dir/push-status.log"
+    printf '%s\n' 'PUSH_PENDING: detached HEAD; local commit is preserved.' >&2
+    exit 0
+}
+commit=$(git -C "$repo_root" rev-parse HEAD 2>/dev/null) || exit 0
+expected_https='https://github.com/DenDenDor/giveaway-helper'
+expected_ssh='git@github.com:DenDenDor/giveaway-helper'
+expected_ssh_uri='ssh://git@github.com/DenDenDor/giveaway-helper'
+remote=$(git -C "$repo_root" remote get-url origin 2>/dev/null) || remote=''
+case "$remote" in *.git) remote=${remote%.git} ;; esac
+
+record() {
+    printf '%s branch=%s commit=%s status=%s reason=%s\n' "$(date -Iseconds)" "$branch" "$commit" "$1" "$2" >> "$git_dir/push-status.log"
+}
+
+case "$remote" in
+    "$expected_https"|"$expected_ssh"|"$expected_ssh_uri")
+        ;;
+    *)
+        record PUSH_PENDING wrong_or_missing_origin
+        printf '%s\n' 'PUSH_PENDING: origin is not the configured private Giveaway_Helper repository; local commit is preserved.' >&2
+        exit 0
+        ;;
+esac
+
+# Project identity guard; do not publish from an unrelated repository.
+if [ ! -f "$repo_root/Run_Helper.ahk" ] || [ ! -f "$repo_root/Scripts/python/01_link_scanner.py" ] || [ ! -f "$repo_root/PATCH_MANIFEST.md" ]; then
+    record PUSH_PENDING project_markers_missing
+    printf '%s\n' 'PUSH_PENDING: Giveaway_Helper identity check failed; local commit is preserved.' >&2
+    exit 0
+fi
+
+if git -C "$repo_root" push -u origin HEAD; then
+    remote_sha=$(git -C "$repo_root" ls-remote --heads origin "refs/heads/$branch" 2>/dev/null | awk 'NR == 1 {print $1}')
+    if [ "$remote_sha" = "$commit" ]; then
+        record SYNC_OK remote_sha_confirmed
+        exit 0
+    fi
+    record PUSH_PENDING remote_sha_not_confirmed
+    printf '%s\n' 'PUSH_PENDING: push returned, but the remote SHA was not confirmed; local commit is preserved.' >&2
+    exit 0
+fi
+
+record PUSH_PENDING push_failed
+printf '%s\n' 'PUSH_PENDING: ordinary push failed; local commit is preserved. Review safely, then run Scripts/Sync-GitHub.ps1 -PushPending.' >&2
+exit 0
